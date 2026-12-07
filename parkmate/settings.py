@@ -140,3 +140,7 @@ MAILERS = {
 }
 
 CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://localhost:6379/0')
+
+LOGIN_URL = 'user_accounts:login'
+LOGIN_REDIRECT_URL = 'hub:home'
+LOGOUT_REDIRECT_URL = 'hub:home'
