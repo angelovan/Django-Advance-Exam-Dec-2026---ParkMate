@@ -1,19 +1,10 @@
-# Virtual environments
 venv/
 .venv/
-
-# PyCharm / IDE
 .idea/
-
-# Python
 __pycache__/
 *.py[cod]
 *$py.class
-
-# Environment variables & secrets
 .env
-
-# Django
 db.sqlite3
 media/
 staticfiles/
