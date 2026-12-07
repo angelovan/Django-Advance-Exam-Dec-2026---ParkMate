@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}ParkMate | Smart Parking{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm border">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">Welcome to ParkMate</h1>
+        <p class="col-md-8 fs-5 text-muted">
+            Reserve standard or EV parking spots across {{ locations_count }} active location(s){{ locations_count|pluralize }}.
+            Save with a monthly subscription and stay informed with real-time booking alerts.
+        </p>
+        {% if user.is_authenticated %}
+            <span class="badge bg-success fs-6">Logged in as {{ user.username }}</span>
+        {% else %}
+            <p class="text-secondary mb-0">Sign in or create an account to manage your vehicles and bookings.</p>
+        {% endif %}
+    </div>
+</div>
+
+<h2 class="mb-3">Subscription Plans</h2>
+<div class="row g-4">
+    {% for plan in plans %}
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ plan.name }}</h5>
+                    <h6 class="card-subtitle mb-2 text-primary fw-bold">{{ plan.monthly_price }} EUR / month</h6>
+                    <p class="card-text text-muted flex-grow-1">{{ plan.description }}</p>
+                    <ul class="list-unstyled small mb-0">
+                        <li>Monthly bookings: <strong>{{ plan.monthly_booking_limit }}</strong></li>
+                        <li>EV spots included: <strong>{% if plan.includes_ev_cars %}Yes{% else %}No{% endif %}</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-secondary">
+                No active subscription plans yet. You can add some from the Django Admin panel.
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
