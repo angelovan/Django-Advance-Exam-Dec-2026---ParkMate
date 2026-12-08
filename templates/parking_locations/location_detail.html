@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ location.name }} | ParkMate{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'parking_locations:location_list' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Locations</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="row g-0">
+        {% if location.image %}
+            <div class="col-md-4">
+                <img src="{{ location.image.url }}" class="img-fluid rounded-start h-100 w-100" alt="{{ location.name }}" style="object-fit: cover; max-height: 280px;">
+            </div>
+        {% endif %}
+        <div class="{% if location.image %}col-md-8{% else %}col-12{% endif %}">
+            <div class="card-body p-4">
+                <h2 class="card-title">{{ location.name }}</h2>
+                <p class="text-muted mb-2">{{ location.address }}</p>
+                {% if location.description %}
+                    <p class="card-text">{{ location.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">
+    Parking Spots
+    <span class="badge bg-success fs-6 ms-2">{{ location.available_spots_count }} / {{ location.total_spots_count }} available</span>
+</h3>
+
+{% if spots %}
+    <div class="row g-3">
+        {% for spot in spots %}
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title mb-1">Spot {{ spot.spot_number }}</h5>
+                        <div class="mb-2">
+                            <span class="badge bg-info text-dark">{{ spot.get_spot_type_display }}</span>
+                        </div>
+                        <p class="small text-muted mb-3">{{ location.hourly_rate }} EUR / hour</p>
+
+                        <div class="mt-auto">
+                            {% if spot.is_available %}
+                                <a href="{% url 'bookings:booking_create' spot.pk %}" class="btn btn-primary btn-sm w-100">Book Now</a>
+                            {% else %}
+                                <span class="badge bg-danger w-100 py-2">Unavailable</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-secondary">No parking spots added for this location yet.</div>
+{% endif %}
+{% endblock %}

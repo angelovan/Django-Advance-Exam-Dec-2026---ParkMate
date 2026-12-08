@@ -24,6 +24,9 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('hub.urls')),
     path('accounts/', include('user_accounts.urls')),
+    path('locations/', include('parking_locations.urls')),
+    path('subscriptions/', include('subscriptions.urls')),
+    path('bookings/', include('bookings.urls')),
 ]
 
 if settings.DEBUG:

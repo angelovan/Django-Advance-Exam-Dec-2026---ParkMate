@@ -23,10 +23,20 @@
                 {% endif %}
 
                 <div class="mb-3">
-                    {% if profile.has_active_subscription %}
-                        <span class="badge bg-success">Active Subscription</span>
+                    {% if profile.subscription_plan %}
+                        <span class="badge bg-success mb-1">{{ profile.subscription_plan.name }}</span>
+                        {% if profile.subscription_valid_until %}
+                            <p class="small text-muted mb-2">Valid until: {{ profile.subscription_valid_until }}</p>
+                        {% endif %}
+                        <form method="post" action="{% url 'subscriptions:cancel' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100 mb-2">Cancel Subscription</button>
+                        </form>
                     {% else %}
-                        <span class="badge bg-secondary">No Active Subscription</span>
+                        <span class="badge bg-secondary mb-2">No Active Subscription</span>
+                        <div>
+                            <a href="{% url 'subscriptions:plan_list' %}" class="btn btn-outline-success btn-sm w-100 mb-2">Choose a Plan</a>
+                        </div>
                     {% endif %}
                 </div>
 

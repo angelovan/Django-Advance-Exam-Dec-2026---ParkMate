@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications | ParkMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Notifications</h1>
+    {% if notifications %}
+        <form method="post" action="{% url 'hub:notification_mark_all_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Mark All as Read</button>
+        </form>
+    {% endif %}
+</div>
+
+{% if notifications %}
+    <div class="list-group shadow-sm">
+        {% for notification in notifications %}
+            <div class="list-group-item d-flex justify-content-between align-items-center {% if not notification.is_read %}list-group-item-light{% endif %}">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge bg-info text-dark">{{ notification.get_notification_type_display }}</span>
+                        <strong class="{% if not notification.is_read %}text-dark{% else %}text-muted{% endif %}">
+                            {{ notification.title }}
+                        </strong>
+                    </div>
+                    <p class="mb-1">{{ notification.message }}</p>
+                    <small class="text-muted">{{ notification.created_at|date:"d M Y, H:i" }}</small>
+                </div>
+                {% if not notification.is_read %}
+                    <form method="post" action="{% url 'hub:notification_mark_read' notification.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Mark as Read</button>
+                    </form>
+                {% else %}
+                    <span class="badge bg-secondary">Read</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-secondary">You have no notifications yet.</div>
+{% endif %}
+{% endblock %}

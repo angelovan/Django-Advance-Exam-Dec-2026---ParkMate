@@ -1,5 +1,7 @@
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
+
 
 # Create your models here.
 
@@ -34,6 +36,21 @@ class ParkingLocation(models.Model):
         auto_now_add=True,
     )
 
+    @property
+    def total_spots_count(self):
+        return self.spots.count()
+
+    @property
+    def available_spots_count(self):
+        now = timezone.now()
+        active_spots = self.spots.filter(is_available=True)
+        occupied_spots = active_spots.filter(
+            bookings__end_time__gte=now,
+            bookings__status__in=['CONFIRMED', 'PENDING'],
+        ).distinct().count()
+        return active_spots.count() - occupied_spots
+
+
     class Meta:
         ordering = ['city', 'name']
         verbose_name = 'Parking Location'
@@ -64,6 +81,7 @@ class ParkingSpot(models.Model):
     is_available = models.BooleanField(
         default=True,
     )
+
 
     class Meta:
         ordering = ['location', 'spot_number']

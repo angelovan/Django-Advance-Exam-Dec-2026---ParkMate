@@ -84,6 +84,23 @@ class Booking(models.Model):
             if overlapping.exists():
                 raise ValidationError('This parking spot is already booked for the selected time period.')
 
+        if self.vehicle_id and self.start_time and self.end_time:
+            vehicle_overlapping = Booking.objects.filter(
+                vehicle=self.vehicle,
+                start_time__lt=self.end_time,
+                end_time__gt=self.start_time,
+            ).exclude(
+                status=self.Status.CANCELLED,
+            )
+            if self.pk:
+                vehicle_overlapping = vehicle_overlapping.exclude(pk=self.pk)
+
+            if vehicle_overlapping.exists():
+                raise ValidationError(
+                    'This vehicle already has an active booking for the selected time period.'
+                )
+
+
     def calculate_total_price(self):
         profile = getattr(self.user, 'user_profile', None)
         if profile and profile.has_active_subscription:

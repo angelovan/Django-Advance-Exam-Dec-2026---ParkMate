@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings | ParkMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">My Bookings</h1>
+    <a href="{% url 'parking_locations:location_list' %}" class="btn btn-primary">Book a Spot</a>
+</div>
+
+{% if bookings %}
+    <div class="table-responsive card shadow-sm">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Location &amp; Spot</th>
+                    <th>Vehicle</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                    <tr>
+                        <td>
+                            <strong>{{ booking.spot.location.name }}</strong><br>
+                            <small class="text-muted">Spot {{ booking.spot.spot_number }} ({{ booking.spot.get_spot_type_display }})</small>
+                        </td>
+                        <td>{{ booking.vehicle.license_plate }}</td>
+                        <td>{{ booking.start_time|date:"d M Y, H:i" }}</td>
+                        <td>{{ booking.end_time|date:"d M Y, H:i" }}</td>
+                        <td>{{ booking.total_price }} EUR</td>
+                        <td>
+                            {% if booking.status == 'CONFIRMED' %}
+                                <span class="badge bg-success">{{ booking.get_status_display }}</span>
+                            {% elif booking.status == 'CANCELLED' %}
+                                <span class="badge bg-danger">{{ booking.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ booking.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if booking.status == 'CONFIRMED' or booking.status == 'PENDING' %}
+                                <form method="post" action="{% url 'bookings:booking_cancel' booking.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted small">&mdash;</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-secondary">
+        You have no bookings yet. Browse <a href="{% url 'parking_locations:location_list' %}">parking locations</a> to reserve a spot.
+    </div>
+{% endif %}
+{% endblock %}
